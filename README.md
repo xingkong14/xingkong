@@ -1,0 +1,1 @@
+只是一个课程作业项目，一个是关于竞赛获奖的查询系统，一个是关于SSM之Spring与MybatisPlus的整合，还有与SpringMVC的整合。
