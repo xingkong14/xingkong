@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人页面 - 竞赛获奖查询系统</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4CAF50',
+                        secondary: '#8BC34A',
+                        accent: '#2E7D32',
+                        light: '#E8F5E9',
+                        dark: '#1B5E20'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+                        'card-hover': '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .transition-all-300 {
+                transition: all 300ms ease-in-out;
+            }
+            .card-hover {
+                @apply transition-all-300 hover:shadow-card-hover hover:-translate-y-1;
+            }
+            .btn-primary {
+                @apply bg-primary text-white px-4 py-2 rounded-md hover:bg-accent transition-all-300;
+            }
+            .btn-secondary {
+                @apply bg-white text-primary border border-primary px-4 py-2 rounded-md hover:bg-light transition-all-300;
+            }
+            .input-field {
+                @apply border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent;
+            }
+            .nav-link {
+                @apply text-gray-700 hover:text-primary transition-all-300;
+            }
+            .nav-link-active {
+                @apply text-primary font-medium;
+            }
+            .tab-item {
+                @apply py-2 px-4 cursor-pointer transition-all-300;
+            }
+            .tab-item-active {
+                @apply text-primary border-b-2 border-primary font-medium;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+<!-- 导航栏 -->
+<nav class="bg-white shadow-md sticky top-0 z-50">
+    <div class="container mx-auto px-4 py-3">
+        <div class="flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-trophy text-primary text-2xl"></i>
+                <span class="text-xl font-bold text-accent">竞赛获奖查询系统</span>
+            </div>
+            <div class="hidden md:flex space-x-8">
+                <a href="index.html" class="nav-link">首页</a>
+                <a href="competition_types.html" class="nav-link">竞赛类型</a>
+                <a href="competition_materials.html" class="nav-link">竞赛资料</a>
+                <a href="personal_page.html" class="nav-link-active">个人页面</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="search-btn" class="btn-secondary hidden md:block">
+                    <i class="fa fa-search mr-1"></i> 搜索
+                </button>
+                <div class="relative">
+                    <button id="user-menu-btn" class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center">
+                            <span>何</span>
+                        </div>
+                        <span class="hidden md:inline text-gray-700">何帆</span>
+                        <i class="fa fa-caret-down text-gray-700"></i>
+                    </button>
+                    <div id="user-menu" class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg hidden z-10">
+                        <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-light">
+                            <i class="fa fa-user mr-2"></i> 个人资料
+                        </a>
+                        <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-light">
+                            <i class="fa fa-cog mr-2"></i> 账户设置
+                        </a>
+                        <div class="border-t border-gray-200"></div>
+                        <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-light">
+                            <i class="fa fa-sign-out mr-2"></i> 退出登录
+                        </a>
+                    </div>
+                </div>
+                <button id="mobile-menu-btn" class="md:hidden text-gray-700">
+                    <i class="fa fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu" class="md:hidden hidden mt-4 pb-2">
+            <a href="index.html" class="block py-2 nav-link">首页</a>
+            <a href="competition_types.html" class="block py-2 nav-link">竞赛类型</a>
+            <a href="competition_materials.html" class="block py-2 nav-link">竞赛资料</a>
+            <a href="personal_page.html" class="block py-2 nav-link-active">个人页面</a>
+            <button class="btn-secondary mt-2 w-full">
+                <i class="fa fa-search mr-1"></i> 搜索
+            </button>
+        </div>
+    </div>
+</nav>
+
+<!-- 页面标题 -->
+<div class="bg-primary bg-opacity-10 py-12">
+    <div class="container mx-auto px-4 text-center">
+        <h1 class="text-3xl font-bold text-accent mb-2">个人中心</h1>
+        <p class="text-gray-600">管理您的参赛记录、获奖证书和个人信息</p>
+    </div>
+</div>
+
+<!-- 主要内容 -->
+<div class="container mx-auto px-4 py-8">
+    <div class="flex flex-col md:flex-row gap-8">
+        <!-- 左侧个人信息 -->
+        <div class="md:w-1/4">
+            <div class="bg-white rounded-lg shadow-card p-6 sticky top-20">
+                <div class="flex flex-col items-center mb-6">
+                    <div class="w-24 h-24 bg-primary text-white rounded-full flex items-center justify-center text-3xl font-bold mb-4">
+                        何
+                    </div>
+                    <h2 class="text-xl font-bold text-gray-800">何帆</h2>
+                    <p class="text-gray-600">北京大学 | 计算机科学与技术</p>
+                </div>
+                <div class="border-t border-gray-200 pt-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-gray-600">参赛次数</span>
+                        <span class="font-bold text-gray-800">12</span>
+                    </div>
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-gray-600">获奖次数</span>
+                        <span class="font-bold text-gray-800">8</span>
+                    </div>
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-gray-600">积分</span>
+                        <span class="font-bold text-gray-800">1280</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-600">等级</span>
+                        <span class="font-bold text-primary">竞赛达人</span>
+                    </div>
+                </div>
+                <div class="border-t border-gray-200 pt-4 mt-4">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">个人标签</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="bg-light text-primary px-3 py-1 rounded-full text-sm">数学建模</span>
+                        <span class="bg-light text-primary px-3 py-1 rounded-full text-sm">程序设计</span>
+                        <span class="bg-light text-primary px-3 py-1 rounded-full text-sm">创新创业</span>
+                        <span class="bg-light text-primary px-3 py-1 rounded-full text-sm">人工智能</span>
+                    </div>
+                </div>
+                <button class="btn-primary w-full mt-6">
+                    <i class="fa fa-edit mr-1"></i> 编辑资料
+                </button>
+            </div>
+        </div>
+
+        <!-- 右侧内容区域 -->
+        <div class="md:w-3/4">
+            <!-- 标签页导航 -->
+            <div class="bg-white rounded-lg shadow-card mb-6">
+                <div class="flex border-b border-gray-200">
+                    <div class="tab-item tab-item-active" data-tab="dashboard">
+                        <i class="fa fa-dashboard mr-1"></i> 数据概览
+                    </div>
+                    <div class="tab-item" data-tab="competitions">
+                        <i class="fa fa-trophy mr-1"></i> 我的参赛
+                    </div>
+                    <div class="tab-item" data-tab="certificates">
+                        <i class="fa fa-certificate mr-1"></i> 获奖证书
+                    </div>
+                    <div class="tab-item" data-tab="favorites">
+                        <i class="fa fa-star mr-1"></i> 收藏资料
+                    </div>
+                    <div class="tab-item" data-tab="settings">
+                        <i class="fa fa-cog mr-1"></i> 账户设置
+                    </div>
+                </div>
+            </div>
+
+            <!-- 标签页内容 -->
+            <div class="tab-content" id="dashboard-content">
+                <!-- 数据概览 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div class="bg-white rounded-lg shadow-card p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-bold text-gray-800">参赛统计</h3>
+                            <i class="fa fa-trophy text-2xl text-primary"></i>
+                        </div>
+                        <div class="text-3xl font-bold text-gray-800 mb-2">12</div>
+                        <div class="text-gray-600">次参赛记录</div>
+                        <div class="mt-4">
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="text-gray-600">本年度</span>
+                                <span class="text-primary">5次</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2 mt-1">
+                                <div class="bg-primary h-2 rounded-full" style="width: 42%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-card p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-bold text-gray-800">获奖统计</h3>
+                            <i class="fa fa-certificate text-2xl text-primary"></i>
+                        </div>
+                        <div class="text-3xl font-bold text-gray-800 mb-2">8</div>
+                        <div class="text-gray-600">次获奖记录</div>
+                        <div class="mt-4">
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="text-gray-600">获奖率</span>
+                                <span class="text-primary">67%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2 mt-1">
+                                <div class="bg-primary h-2 rounded-full" style="width: 67%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-card p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-bold text-gray-800">积分统计</h3>
+                            <i class="fa fa-star text-2xl text-primary"></i>
+                        </div>
+                        <div class="text-3xl font-bold text-gray-800 mb-2">1280</div>
+                        <div class="text-gray-600">积分</div>
+                        <div class="mt-4">
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="text-gray-600">距下一等级</span>
+                                <span class="text-primary">720分</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2 mt-1">
+                                <div class="bg-primary h-2 rounded-full" style="width: 64%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 图表区域 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-white rounded-lg shadow-card p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">参赛类型分布</h3>
+                        <canvas id="competitionTypeChart" height="250"></canvas>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-card p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">获奖等级分布</h3>
+                        <canvas id="awardLevelChart" height="250"></canvas>
+                    </div>
+                </div>
+
+                <!-- 最近活动 -->
+                <div class="bg-white rounded-lg shadow-card p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">最近活动</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-start">
+                            <div class="bg-primary bg-opacity-10 p-2 rounded-full mr-4">
+                                <i class="fa fa-trophy text-primary"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium">在全国大学生数学建模竞赛中获得一等奖</p>
+                                <p class="text-sm text-gray-600">2025-05-15</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="bg-primary bg-opacity-10 p-2 rounded-full mr-4">
+                                <i class="fa fa-download text-primary"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium">下载了《全国大学生机械创新设计大赛参赛指南》</p>
+                                <p class="text-sm text-gray-600">2025-05-10</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="bg-primary bg-opacity-10 p-2 rounded-full mr-4">
+                                <i class="fa fa-calendar text-primary"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium">报名参加全国大学生计算机设计大赛</p>
+                                <p class="text-sm text-gray-600">2025-04-28</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="bg-primary bg-opacity-10 p-2 rounded-full mr-4">
+                                <i class="fa fa-star text-primary"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium">收藏了《数学建模竞赛备赛指南》</p>
+                                <p class="text-sm text-gray-600">2025-04-20</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content hidden" id="competitions-content">
+                <!-- 我的参赛 -->
+                <div class="bg-white rounded-lg shadow-card p-6 mb-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-bold text-gray-800">参赛记录</h3>
+                        <div class="flex space-x-2">
+                            <div class="relative">
+                                <input type="text" placeholder="搜索参赛记录..." class="input-field pl-10">
+                                <i class="fa fa-search absolute left-3 top-3 text-gray-400"></i>
+                            </div>
+                            <select class="input-field">
+                                <option value="all">全部状态</option>
+                                <option value="upcoming">即将参赛</option>
+                                <option value="ongoing">进行中</option>
+                                <option value="completed">已完成</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full bg-white">
+                            <thead class="bg-gray-100">
+                            <tr>
+                                <th class="py-2 px-4 border-b text-left">竞赛名称</th>
+                                <th class="py-2 px-4 border-b text-left">参赛时间</th>
+                                <th class="py-2 px-4 border-b text-left">参赛状态</th>
+                                <th class="py-2 px-4 border-b text-left">获奖情况</th>
+                                <th class="py-2 px-4 border-b text-left">操作</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr>
+                                <td class="py-3 px-4 border-b">全国大学生数学建模竞赛</td>
+                                <td class="py-3 px-4 border-b">2025-09-15</td>
+                                <td class="py-3 px-4 border-b">
+                                    <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">已完成</span>
+                                </td>
+                                <td class="py-3 px-4 border-b">
+                                    <span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full">一等奖</span>
+                                </td>
+                                <td class="py-3 px-4 border-b">
+                                    <button class="text-primary hover:underline mr-2">查看详情</button>
+                                    <button class="text-primary hover:underline">下载证书</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 border-b">全国大学生计算机设计大赛</td>
+                                <td class="py-3 px-4 border-b">2025-06-20</td>
+                                <td class="py-3 px-4 border-b">
+                                    <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">进行中</span>
+                                </td>
+                                <td class="py-3 px-4 border-b">-</td>
+                                <td class="py-3 px-4 border-b">
+                                    <button class="text-primary hover:underline mr-2">查看详情</button>
+                                    <button class="text-primary hover:underline">提交作品</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 border-b">全国大学生英语竞赛</td>
+                                <td class="py-3 px-4 border-b">2025-04-10</td>
+                                <td class="py-3 px-4 border-b">
+                                    <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">已完成</span>
+                                </td>
+                                <td class="py-3 px-4 border-b">
+                                    <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">二等奖</span>
+                                </td>
+                                <td class="py-3 px-4 border-b">
+                                    <button class="text-primary hover:underline mr-2">查看详情</button>
+                                    <button class="text-primary hover:underline">下载证书</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 border-b">全国大学生机械创新设计大赛</td>
+                                <td class="py-3 px-4 border-b">2025-08-15</td>
+                                <td class="py-3 px-4 border-b">
+                                    <span class="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full">即将参赛</span>
+                                </td>
+                                <td class="py-3 px-4 border-b">-</td>
+                                <td class="py-3 px-4 border-b">
+                                    <button class="text-primary hover:underline mr-2">查看详情</button>
+                                    <button class="text-primary hover:underline">上传作品</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 border-b">全国大学生物理实验竞赛</td>
+                                <td class="py-3 px-4 border-b">2024-11-20</td>
+                                <td class="py-3 px-4 border-b">
+                                    <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">已完成</span>
+                                </td>
+                                <td class="py-3 px-4 border-b">
+                                    <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">二等奖</span>
+                                </td>
+                                <td class="py-3 px-4 border-b">
+                                    <button class="text-primary hover:underline mr-2">查看详情</button>
+                                    <button class="text-primary hover:underline">下载证书</button>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="flex justify-center mt-6">
+                        <nav class="inline-flex rounded-md shadow">
+                            <a href="#" class="py-2 px-4 bg-white border border-gray-300 rounded-l-md hover:bg-gray-50">上一页</a>
+                            <a href="#" class="py-2 px-4 bg-primary text-white border border-primary">1</a>
+                            <a href="#" class="py-2 px-4 bg-white border border-gray-300 hover:bg-gray-50">2</a>
+                            <a href="#" class="py-2 px-4 bg-white border border-gray-300 hover:bg-gray-50">3</a>
+                            <a href="#" class="py-2 px-4 bg-white border border-gray-300 rounded-r-md hover:bg-gray-50">下一页</a>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content hidden" id="certificates-content">
+                <!-- 获奖证书 -->
+                <div class="bg-white rounded-lg shadow-card p-6 mb-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-bold text-gray-800">我的获奖证书</h3>
+                        <div class="flex space-x-2">
+                            <div class="relative">
+                                <input type="text" placeholder="搜索证书..." class="input-field pl-10">
+                                <i class="fa fa-search absolute left-3 top-3 text-gray-400"></i>
+                            </div>
+                            <select class="input-field">
+                                <option value="all">全部类型</option>
+                                <option value="first">一等奖</option>
+                                <option value="second">二等奖</option>
+                                <option value="third">三等奖</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- 证书卡片 1 -->
+                        <div class="bg-white rounded-lg shadow-card overflow-hidden card-hover">
+                            <div class="relative">
+                                <img src="https://p26-doubao-search-sign.byteimg.com/ecom-shop-material/jpeg_m_d5e11b2388de6384b3e6ef4dabda7c8d_sx_413583_www800-800~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1795504573&x-signature=fEs8SmEPRX4Xgo9ik3ybedpWDB8%3D"
+                                     alt="全国大学生数学建模竞赛证书"
+                                     class="w-full h-48 object-cover">
+                                <span class="absolute top-2 right-2 bg-yellow-500 text-white text-xs px-2 py-1 rounded-full">一等奖</span>
+                            </div>
+                            <div class="p-4">
+                                <h4 class="text-lg font-bold text-gray-800 mb-2">全国大学生数学建模竞赛</h4>
+                                <p class="text-gray-600 text-sm mb-4">颁发日期：2025-05-15</p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-gray-500">证书编号：2025MCM00123</span>
+                                    <div class="flex space-x-2">
+                                        <button class="btn-primary text-sm">
+                                            <i class="fa fa-download mr-1"></i> 下载
+                                        </button>
+                                        <button class="btn-secondary text-sm">
+                                            <i class="fa fa-eye mr-1"></i> 预览
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 证书卡片 2 -->
+                        <div class="bg-white rounded-lg shadow-card overflow-hidden card-hover">
+                            <div class="relative">
+                                <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-xv4ileqgde/40241ecff6da443697bcf6b354c061b4~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1795504573&x-signature=Zkq%2B9kWBXd%2Fo7TopdRznuqq8hcA%3D"
+                                     alt="全国大学生英语竞赛证书"
+                                     class="w-full h-48 object-cover">
+                                <span class="absolute top-2 right-2 bg-blue-500 text-white text-xs px-2 py-1 rounded-full">二等奖</span>
+                            </div>
+                            <div class="p-4">
+                                <h4 class="text-lg font-bold text-gray-800 mb-2">全国大学生英语竞赛</h4>
+                                <p class="text-gray-600 text-sm mb-4">颁发日期：2025-04-20</p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-gray-500">证书编号：2025NECC00456</span>
+                                    <div class="flex space-x-2">
+                                        <button class="btn-primary text-sm">
+                                            <i class="fa fa-download mr-1"></i> 下载
+                                        </button>
+                                        <button class="btn-secondary text-sm">
+                                            <i class="fa fa-eye mr-1"></i> 预览
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 证书卡片 3 -->
+                        <div class="bg-white rounded-lg shadow-card overflow-hidden card-hover">
+                            <div class="relative">
+                                <img src="https://p3-doubao-search-sign.byteimg.com/labis/1fcecb06fbe66b443b317e153f5be5e3~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1795504573&x-signature=Q76jt0qgK4nObMKO8IhQwFXODng%3D"
+                                     alt="全国大学生物理实验竞赛证书"
+                                     class="w-full h-48 object-cover">
+                                <span class="absolute top-2 right-2 bg-blue-500 text-white text-xs px-2 py-1 rounded-full">二等奖</span>
+                            </div>
+                            <div class="p-4">
+                                <h4 class="text-lg font-bold text-gray-800 mb-2">全国大学生物理实验竞赛</h4>
+                                <p class="text-gray-600 text-sm mb-4">颁发日期：2024-12-10</p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-gray-500">证书编号：2024PEC00789</span>
+                                    <div class="flex space-x-2">
+                                        <button class="btn-primary text-sm">
+                                            <i class="fa fa-download mr-1"></i> 下载
+                                        </button>
+                                        <button class="btn-secondary text-sm">
+                                            <i class="fa fa-eye mr-1"></i> 预览
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 证书卡片 4 -->
+                        <div class="bg-white rounded-lg shadow-card overflow-hidden card-hover">
+                            <div class="relative">
+                                <img src="https://p11-doubao-search-sign.byteimg.com/labis/a5e1decb8bd8df3aa98d1bca1a3572b0~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1795504573&x-signature=PxfmcJ7HDSCQtTSQVIWoHvcDDSI%3D"
+                                     alt="全国大学生运动会证书"
+                                     class="w-full h-48 object-cover">
+                                <span class="absolute top-2 right-2 bg-green-500 text-white text-xs px-2 py-1 rounded-full">第三名</span>
+                            </div>
+                            <div class="p-4">
+                                <h4 class="text-lg font-bold text-gray-800 mb-2">全国大学生运动会</h4>
+                                <p class="text-gray-600 text-sm mb-4">颁发日期：2024-08-25</p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-gray-500">证书编号：2024NCG00321</span>
+                                    <div class="flex space-x-2">
+                                        <button class="btn-primary text-sm">
+                                            <i class="fa fa-download mr-1"></i> 下载
+                                        </button>
+                                        <button class="btn-secondary text-sm">
+                                            <i class="fa fa-eye mr-1"></i> 预览
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-center mt-6">
+                        <nav class="inline-flex rounded-md shadow">
+                            <a href="#" class="py-2 px-4 bg-white border border-gray-300 rounded-l-md hover:bg-gray-50">上一页</a>
+                            <a href="#" class="py-2 px-4 bg-primary text-white border border-primary">1</a>
+                            <a href="#" class="py-2 px-4 bg-white border border-gray-300 hover:bg-gray-50">2</a>
+                            <a href="#" class="py-2 px-4 bg-white border border-gray-300 rounded-r-md hover:bg-gray-50">下一页</a>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content hidden" id="favorites-content">
+                <!-- 收藏资料 -->
+                <div class="bg-white rounded-lg shadow-card p-6 mb-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-bold text-gray-800">我的收藏</h3>
+                        <div class="relative">
+                            <input type="text" placeholder="搜索收藏资料..." class="input-field pl-10">
+                            <i class="fa fa-search absolute left-3 top-3 text-gray-400"></i>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <!-- 收藏项 1 -->
+                        <div class="flex items-start p-4 border border-gray-200 rounded-lg hover:bg-light transition-all-300">
+                            <div class="bg-primary bg-opacity-10 p-3 rounded-lg mr-4">
+                                <i class="fa fa-book text-2xl text-primary"></i>
+                            </div>
+                            <div class="flex-grow">
+                                <h4 class="text-lg font-bold text-gray-800 mb-1">数学建模竞赛备赛指南</h4>
+                                <p class="text-gray-600 text-sm mb-2">由获奖选手编写的备赛经验和技巧分享</p>
+                                <div class="flex items-center text-xs text-gray-500">
+                                    <span class="mr-4"><i class="fa fa-calendar text-primary mr-1"></i> 收藏于：2025-04-20</span>
+                                    <span class="mr-4"><i class="fa fa-download text-primary mr-1"></i> 1,256次下载</span>
+                                    <span><i class="fa fa-eye text-primary mr-1"></i> 3,421次浏览</span>
+                                </div>
+                            </div>
+                            <div class="flex flex-col space-y-2">
+                                <button class="btn-primary text-sm">
+                                    <i class="fa fa-download mr-1"></i> 下载
+                                </button>
+                                <button class="text-gray-500 hover:text-red-500">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 收藏项 2 -->
+                        <div class="flex items-start p-4 border border-gray-200 rounded-lg hover:bg-light transition-all-300">
+                            <div class="bg-primary bg-opacity-10 p-3 rounded-lg mr-4">
+                                <i class="fa fa-file-text text-2xl text-primary"></i>
+                            </div>
+                            <div class="flex-grow">
+                                <h4 class="text-lg font-bold text-gray-800 mb-1">2025年全国大学生数学建模竞赛章程</h4>
+                                <p class="text-gray-600 text-sm mb-2">包含竞赛规则、报名方式、评审标准等详细信息</p>
+                                <div class="flex items-center text-xs text-gray-500">
+                                    <span class="mr-4"><i class="fa fa-calendar text-primary mr-1"></i> 收藏于：2025-03-25</span>
+                                    <span class="mr-4"><i class="fa fa-download text-primary mr-1"></i> 2,187次下载</span>
+                                    <span><i class="fa fa-eye text-primary mr-1"></i> 5,632次浏览</span>
+                                </div>
+                            </div>
+                            <div class="flex flex-col space-y-2">
+                                <button class="btn-primary text-sm">
+                                    <i class="fa fa-download mr-1"></i> 下载
+                                </button>
+                                <button class="text-gray-500 hover:text-red-500">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 收藏项 3 -->
+                        <div class="flex items-start p-4 border border-gray-200 rounded-lg hover:bg-light transition-all-300">
+                            <div class="bg-primary bg-opacity-10 p-3 rounded-lg mr-4">
+                                <i class="fa fa-file-powerpoint-o text-2xl text-primary"></i>
+                            </div>
+                            <div class="flex-grow">
+                                <h4 class="text-lg font-bold text-gray-800 mb-1">全国大学生机械创新设计大赛参赛指南PPT</h4>
+                                <p class="text-gray-600 text-sm mb-2">包含竞赛介绍、作品要求、评分标准等内容</p>
+                                <div class="flex items-center text-xs text-gray-500">
+                                    <span class="mr-4"><i class="fa fa-calendar text-primary mr-1"></i> 收藏于：2025-03-15</span>
+                                    <span class="mr-4"><i class="fa fa-download text-primary mr-1"></i> 986次下载</span>
+                                    <span><i class="fa fa-eye text-primary mr-1"></i> 2,345次浏览</span>
+                                </div>
+                            </div>
+                            <div class="flex flex-col space-y-2">
+                                <button class="btn-primary text-sm">
+                                    <i class="fa fa-download mr-1"></i> 下载
+                                </button>
+                                <button class="text-gray-500 hover:text-red-500">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 收藏项 4 -->
+                        <div class="flex items-start p-4 border border-gray-200 rounded-lg hover:bg-light transition-all-300">
+                            <div class="bg-primary bg-opacity-10 p-3 rounded-lg mr-4">
+                                <i class="fa fa-file-o text-2xl text-primary"></i>
+                            </div>
+                            <div class="flex-grow">
+                                <h4 class="text-lg font-bold text-gray-800 mb-1">全国大学生英语竞赛历年试题（2020-2024）</h4>
+                                <p class="text-gray-600 text-sm mb-2">包含近五年竞赛试题及参考解答</p>
+                                <div class="flex items-center text-xs text-gray-500">
+                                    <span class="mr-4"><i class="fa fa-calendar text-primary mr-1"></i> 收藏于：2025-02-10</span>
+                                    <span class="mr-4"><i class="fa fa-download text-primary mr-1"></i> 3,421次下载</span>
+                                    <span><i class="fa fa-eye text-primary mr-1"></i> 8,765次浏览</span>
+                                </div>
+                            </div>
+                            <div class="flex flex-col space-y-2">
+                                <button class="btn-primary text-sm">
+                                    <i class="fa fa-download mr-1"></i> 下载
+                                </button>
+                                <button class="text-gray-500 hover:text-red-500">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-center mt-6">
+                        <nav class="inline-flex rounded-md shadow">
+                            <a href="#" class="py-2 px-4 bg-white border border-gray-300 rounded-l-md hover:bg-gray-50">上一页</a>
+                            <a href="#" class="py-2 px-4 bg-primary text-white border border-primary">1</a>
+                            <a href="#" class="py-2 px-4 bg-white border border-gray-300 hover:bg-gray-50">2</a>
+                            <a href="#" class="py-2 px-4 bg-white border border-gray-300 rounded-r-md hover:bg-gray-50">下一页</a>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content hidden" id="settings-content">
+                <!-- 账户设置 -->
+                <div class="bg-white rounded-lg shadow-card p-6 mb-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-6">账户设置</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <h4 class="text-lg font-bold text-gray-800 mb-4">个人信息</h4>
+                            <form>
+                                <div class="mb-4">
+                                    <label class="block text-gray-700 mb-2">姓名</label>
+                                    <input type="text" value="何帆" class="input-field w-full">
+                                </div>
+                                <div class="mb-4">
+                                    <label class="block text-gray-700 mb-2">性别</label>
+                                    <select class="input-field w-full">
+                                        <option>男</option>
+                                        <option>女</option>
+                                        <option>保密</option>
+                                    </select>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="block text-gray-700 mb-2">学校</label>
+                                    <input type="text" value="北京大学" class="input-field w-full">
+                                </div>
+                                <div class="mb-4">
+                                    <label class="block text-gray-700 mb-2">专业</label>
+                                    <input type="text" value="计算机科学与技术" class="input-field w-full">
+                                </div>
+                                <div class="mb-4">
+                                    <label class="block text-gray-700 mb-2">年级</label>
+                                    <select class="input-field w-full">
+                                        <option>2021级</option>
+                                        <option>2022级</option>
+                                        <option selected>2023级</option>
+                                        <option>2024级</option>
+                                        <option>2025级</option>
+                                    </select>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="block text-gray-700 mb-2">联系电话</label>
+                                    <input type="tel" value="15117744365" class="input-field w-full">
+                                </div>
+                                <div class="mb-4">
+                                    <label class="block text-gray-700 mb-2">电子邮箱</label>
+                                    <input type="email" value="1423992798@qq.com" class="input-field w-full">
+                                </div>
+                                <button type="submit" class="btn-primary">保存信息</button>
+                            </form>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-bold text-gray-800 mb-4">账户安全</h4>
+                            <div class="space-y-6">
+                                <div>
+                                    <h5 class="font-medium text-gray-800 mb-2">修改密码</h5>
+                                    <div class="space-y-4">
+                                        <div>
+                                            <label class="block text-gray-700 mb-2">当前密码</label>
+                                            <input type="password" placeholder="请输入当前密码" class="input-field w-full">
+                                        </div>
+                                        <div>
+                                            <label class="block text-gray-700 mb-2">新密码</label>
+                                            <input type="password" placeholder="请输入新密码" class="input-field w-full">
+                                        </div>
+                                        <div>
+                                            <label class="block text-gray-700 mb-2">确认新密码</label>
+                                            <input type="password" placeholder="请再次输入新密码" class="input-field w-full">
+                                        </div>
+                                        <button class="btn-primary">修改密码</button>
+                                    </div>
+                                </div>
+                                <div class="border-t border-gray-200 pt-6">
+                                    <h5 class="font-medium text-gray-800 mb-2">绑定手机</h5>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-gray-600">15117744365</span>
+                                        <button class="btn-secondary">修改绑定</button>
+                                    </div>
+                                </div>
+                                <div class="border-t border-gray-200 pt-6">
+                                    <h5 class="font-medium text-gray-800 mb-2">绑定邮箱</h5>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-gray-600">1423992798@qq.com</span>
+                                        <button class="btn-secondary">修改绑定</button>
+                                    </div>
+                                </div>
+                                <div class="border-t border-gray-200 pt-6">
+                                    <h5 class="font-medium text-gray-800 mb-2">账号注销</h5>
+                                    <p class="text-gray-600 mb-2">注销账号后，您的所有数据将被永久删除，无法恢复。</p>
+                                    <button class="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600 transition-all-300">注销账号</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 页脚 -->
+<footer class="bg-gray-800 text-white py-8 mt-12">
+    <div class="container mx-auto px-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div>
+                <h3 class="text-lg font-bold mb-4">关于我们</h3>
+                <p class="text-gray-400">竞赛获奖查询系统致力于为广大师生提供便捷的竞赛信息查询服务，帮助用户快速获取各类竞赛的获奖情况和赛事资料。</p>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold mb-4">快速链接</h3>
+                <ul class="space-y-2">
+                    <li><a href="index.html" class="text-gray-400 hover:text-white">首页</a></li>
+                    <li><a href="competition_types.html" class="text-gray-400 hover:text-white">竞赛类型</a></li>
+                    <li><a href="competition_materials.html" class="text-gray-400 hover:text-white">竞赛资料</a></li>
+                    <li><a href="personal_page.html" class="text-gray-400 hover:text-white">个人页面</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold mb-4">联系我们</h3>
+                <ul class="space-y-2">
+                    <li class="flex items-center"><i class="fa fa-envelope text-primary mr-2"></i> <span class="text-gray-400">hf1423992798@163.com</span></li>
+                    <li class="flex items-center"><i class="fa fa-phone text-primary mr-2"></i> <span class="text-gray-400">1511774365</span></li>
+                    <li class="flex items-center"><i class="fa fa-map-marker text-primary mr-2"></i> <span class="text-gray-400">贵州职业技术学院</span></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold mb-4">关注我们</h3>
+                <div class="flex space-x-4">
+                    <a href="#" class="text-gray-400 hover:text-white text-2xl"><i class="fa fa-weixin"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white text-2xl"><i class="fa fa-weibo"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white text-2xl"><i class="fa fa-qq"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white text-2xl"><i class="fa fa-github"></i></a>
+                </div>
+                <div class="mt-4">
+                    <p class="text-gray-400">订阅我们的通讯</p>
+                    <div class="flex mt-2">
+                        <input type="email" placeholder="您的邮箱" class="px-3 py-2 rounded-l-md focus:outline-none flex-grow">
+                        <button class="bg-primary text-white px-3 py-2 rounded-r-md hover:bg-accent">订阅</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="border-t border-gray-700 mt-8 pt-6 text-center text-gray-400">
+            <p>&copy; 2025 竞赛获奖查询系统 版权所有</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // 移动端菜单切换
+    document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenu.classList.toggle('hidden');
+    });
+
+    // 用户菜单切换
+    document.getElementById('user-menu-btn').addEventListener('click', function() {
+        const userMenu = document.getElementById('user-menu');
+        userMenu.classList.toggle('hidden');
+    });
+
+    // 点击页面其他地方关闭用户菜单
+    document.addEventListener('click', function(e) {
+        const userMenu = document.getElementById('user-menu');
+        const userMenuBtn = document.getElementById('user-menu-btn');
+        if (!userMenuBtn.contains(e.target) && !userMenu.contains(e.target)) {
+            userMenu.classList.add('hidden');
+        }
+    });
+
+    // 标签页切换
+    document.querySelectorAll('.tab-item').forEach(item => {
+        item.addEventListener('click', function() {
+            const tabId = this.getAttribute('data-tab');
+
+            // 移除所有标签页的活动状态
+            document.querySelectorAll('.tab-item').forEach(i => {
+                i.classList.remove('tab-item-active');
+            });
+
+            // 添加当前标签页的活动状态
+            this.classList.add('tab-item-active');
+
+            // 隐藏所有内容
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            // 显示当前内容
+            document.getElementById(`${tabId}-content`).classList.remove('hidden');
+        });
+    });
+
+    // 图表初始化
+    document.addEventListener('DOMContentLoaded', function() {
+        // 参赛类型分布图表
+        const typeCtx = document.getElementById('competitionTypeChart').getContext('2d');
+        const typeChart = new Chart(typeCtx, {
+            type: 'bar',
+            data: {
+                labels: ['学科竞赛', '技能竞赛', '创新创业', '体育竞赛', '文化艺术'],
+                datasets: [{
+                    label: '参赛次数',
+                    data: [5, 3, 2, 1, 1],
+                    backgroundColor: [
+                        '#4CAF50',
+                        '#8BC34A',
+                        '#CDDC39',
+                        '#FFC107',
+                        '#FF9800'
+                    ],
+                    borderColor: [
+                        '#388E3C',
+                        '#689F38',
+                        '#AFB42B',
+                        '#FFA000',
+                        '#F57C00'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // 获奖等级分布图表
+        const levelCtx = document.getElementById('awardLevelChart').getContext('2d');
+        const levelChart = new Chart(levelCtx, {
+            type: 'pie',
+            data: {
+                labels: ['一等奖', '二等奖', '三等奖', '其他奖项'],
+                datasets: [{
+                    data: [2, 3, 2, 1],
+                    backgroundColor: [
+                        '#4CAF50',
+                        '#8BC34A',
+                        '#CDDC39',
+                        '#FFC107'
+                    ],
+                    borderColor: [
+                        '#388E3C',
+                        '#689F38',
+                        '#AFB42B',
+                        '#FFA000'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true
+            }
+        });
+    });
+</script>
+</body>
+</html>

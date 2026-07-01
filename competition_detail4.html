@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>竞赛详情 - 竞赛获奖查询系统</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    primary: '#4CAF50',
+                    secondary: '#8BC34A',
+                    accent: '#2E7D32',
+                    light: '#E8F5E9',
+                    dark: '#1B5E20'
+                },
+                fontFamily: { sans: ['Inter','system-ui','sans-serif'] },
+                boxShadow: { 'card': '0 4px 6px -1px rgba(0,0,0,0.1),0 2px 4px rgba(0,0,0,0.06)' }
+            }
+        }
+    }
+  </script>
+  <style type="textailwindcss">
+    @layer utilities {
+        .transition-all-300 { transition: all 300ms ease-in-out; }
+        .btn-primary { @apply bg-primary text-white px-4 py-2 rounded-md hover:bg-accent transition-all-300; }
+        .btn-secondary { @apply bg-white text-primary border border-primary px-4 py-2 rounded-md hover:bg-light transition-all-300; }
+        .input-field { @apply border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent; }
+        .nav-link { @apply text-gray-700 hover:text-primary transition-all-300; }
+        .nav-link-active { @apply text-primary font-medium; }
+    }
+  </style>
+</head>
+<body class="bg-gray-50">
+
+<nav class="bg-white shadow-md sticky top-0 z-50">
+  <div class="container mx-auto px-4 py-3">
+    <div class="flex justify-between items-center">
+      <div class="flex items-center space-x-2">
+        <i class="fa fa-trophy text-primary text-2xl"></i>
+        <span class="text-xl font-bold text-accent">竞赛获奖查询系统</span>
+      </div>
+      <div class="hidden md:flex space-x-8">
+        <a href="index.html" class="nav-link">首页</a>
+        <a href="competition_types.html" class="nav-link">竞赛类型</a>
+        <a href="competition_materials.html" class="nav-link">竞赛资料</a>
+        <a href="personal_page.html" class="nav-link">个人页面</a>
+      </div>
+      <div class="flex items-center space-x-4">
+        <button class="btn-secondary hidden md:block"><i class="fa fa-search mr-1"></i>搜索</button>
+        <button class="btn-primary"><i class="fa fa-user mr-1"></i>登录</button>
+        <button id="mobile-menu-btn" class="md:hidden"><i class="fa fa-bars text-xl"></i></button>
+      </div>
+    </div>
+    <div id="mobile-menu" class="md:hidden hidden mt-4 pb-2">
+      <a href="index.html" class="block py-2 nav-link">首页</a>
+      <a href="competition_types.html" class="block py-2 nav-link">竞赛类型</a>
+      <a href="competition_materials.html" class="block py-2 nav-link">竞赛资料</a>
+      <a href="personal_page.html" class="block py-2 nav-link">个人页面</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container mx-auto px-4 py-10 max-w-4xl">
+  <h1 class="text-3xl md:text-4xl font-bold text-gray-800 text-center mb-4">全国大学生网络安全竞赛</h1>
+  <div class="text-gray-500 text-sm text-center mb-8 flex justify-center gap-4">
+    <span><i class="fa fa-calendar-check-o mr-1"></i>2025-04-20</span>
+    <span><i class="fa fa-map-marker mr-1"></i>全国</span>
+    <span><i class="fa fa-pencil mr-1"></i>国家网信办、教育部</span>
+  </div>
+  <div class="mb-8">
+    <img src="https://p26-doubao-search-sign.byteimg.com/labis/image/ba817fc1cb07f27525811d5627c068d3~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1795504573&x-signature=wW2d%2FlfqiHukiqpXv%2BUFTkqIifw%3D"
+         alt="网络安全竞赛" class="w-full h-auto rounded-lg shadow-md">
+  </div>
+  <div class="text-lg text-gray-700 leading-8 space-y-6">
+    <p>全国大学生网络安全竞赛是由国家网信办、教育部、工信部指导举办的国家级网络安全赛事，是国内高校网络安全领域最权威、最具影响力的竞赛。</p>
+    <p>竞赛旨在提升大学生网络安全意识与攻防技术，培养网络安全实战型人才，服务国家网络空间安全战略。</p>
+
+    <h2 class="text-xl font-bold text-gray-800 mt-6">一、竞赛内容</h2>
+    <p>包含 Web 安全、二进制漏洞、密码学、隐写术、应急响应、逆向工程、渗透测试、安全运维等实战化网络安全技术内容。</p>
+
+    <h2 class="text-xl font-bold text-gray-800 mt-6">二、参赛对象</h2>
+    <p>全国全日制普通高等学校在校大学生，以团队形式参赛，每队 2—4 人。</p>
+
+    <h2 class="text-xl font-bold text-gray-800 mt-6">三、时间安排</h2>
+    <p>报名截止：2025年5月20日<br>线上初赛：2025年6月<br>全国总决赛：2025年9月</p>
+
+    <h2 class="text-xl font-bold text-gray-800 mt-6">四、奖项设置</h2>
+    <p>设全国特等奖、一等奖、二等奖、三等奖，获奖选手可获得名企绿色通道、网络安全行业实习、认证证书等奖励。</p>
+  </div>
+  <div class="mt-12 text-center">
+    <a href="index.html" class="btn-primary inline-block"><i class="fa fa-arrow-left mr-1"></i>返回首页</a>
+  </div>
+</div>
+
+<footer class="bg-gray-800 text-white py-8 mt-12">
+  <div class="container mx-auto px-4">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div><h3 class="text-lg font-bold mb-4">关于我们</h3><p class="text-gray-400">竞赛获奖查询系统致力于为广大师生提供便捷的竞赛信息查询服务。</p></div>
+      <div><h3 class="text-lg font-bold mb-4">快速链接</h3><ul class="space-y-2"><li><a href="index.html" class="text-gray-400 hover:text-white">首页</a></li></ul></div>
+      <div><h3 class="text-lg font-bold mb-4">联系我们</h3><ul class="space-y-2"><li class="flex items-center"><i class="fa fa-envelope text-primary mr-2"></i>hf1423992798@163.com</li></ul></div>
+    </div>
+    <div class="border-t border-gray-700 mt-8 pt-6 text-center text-gray-400"><p>&copy; 2025 竞赛获奖查询系统 版权所有</p></div>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('mobile-menu-btn').addEventListener('click',function(){
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+  });
+</script>
+</body>
+</html>

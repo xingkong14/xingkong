@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>竞赛资料 - 竞赛获奖查询系统</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4CAF50',
+                        secondary: '#8BC34A',
+                        accent: '#2E7D32',
+                        light: '#E8F5E9',
+                        dark: '#1B5E20'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+                        'card-hover': '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .transition-all-300 {
+                transition: all 300ms ease-in-out;
+            }
+            .card-hover {
+                @apply transition-all-300 hover:shadow-card-hover hover:-translate-y-1;
+            }
+            .btn-primary {
+                @apply bg-primary text-white px-4 py-2 rounded-md hover:bg-accent transition-all-300;
+            }
+            .btn-secondary {
+                @apply bg-white text-primary border border-primary px-4 py-2 rounded-md hover:bg-light transition-all-300;
+            }
+            .input-field {
+                @apply border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent;
+            }
+            .nav-link {
+                @apply text-gray-700 hover:text-primary transition-all-300;
+            }
+            .nav-link-active {
+                @apply text-primary font-medium;
+            }
+            .material-item {
+                @apply flex items-center p-4 rounded-lg cursor-pointer transition-all-300;
+            }
+            .material-item-active {
+                @apply bg-light text-primary font-medium;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+<!-- 导航栏 -->
+<nav class="bg-white shadow-md sticky top-0 z-50">
+    <div class="container mx-auto px-4 py-3">
+        <div class="flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-trophy text-primary text-2xl"></i>
+                <span class="text-xl font-bold text-accent">竞赛获奖查询系统</span>
+            </div>
+            <div class="hidden md:flex space-x-8">
+                <a href="index.php" class="nav-link">首页</a>
+                <a href="competition_types.html" class="nav-link">竞赛类型</a>
+                <a href="competition_materials.html" class="nav-link-active">竞赛资料</a>
+                <a href="personal_page.php" class="nav-link">个人页面</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="search-btn" class="btn-secondary hidden md:block">
+                    <i class="fa fa-search mr-1"></i> 搜索
+                </button>
+                <button id="login-btn" class="btn-primary">
+                    <i class="fa fa-user mr-1"></i> 登录
+                </button>
+                <button id="mobile-menu-btn" class="md:hidden text-gray-700">
+                    <i class="fa fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu" class="md:hidden hidden mt-4 pb-2">
+            <a href="index.php" class="block py-2 nav-link">首页</a>
+            <a href="competition_types.html" class="block py-2 nav-link">竞赛类型</a>
+            <a href="competition_materials.html" class="block py-2 nav-link-active">竞赛资料</a>
+            <a href="personal_page.php" class="block py-2 nav-link">个人页面</a>
+            <button class="btn-secondary mt-2 w-full">
+                <i class="fa fa-search mr-1"></i> 搜索
+            </button>
+        </div>
+    </div>
+</nav>
+
+<!-- 页面标题 -->
+<div class="bg-primary bg-opacity-10 py-12">
+    <div class="container mx-auto px-4 text-center">
+        <h1 class="text-3xl font-bold text-accent mb-2">竞赛资料</h1>
+        <p class="text-gray-600">获取各类竞赛章程、历年试题、备赛指南等资料</p>
+    </div>
+</div>
+
+<!-- 主要内容 -->
+<div class="container mx-auto px-4 py-8">
+    <div class="flex flex-col md:flex-row gap-8">
+        <!-- 左侧分类导航 -->
+        <div class="md:w-1/4">
+            <div class="bg-white rounded-lg shadow-card p-4 sticky top-20">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">资料分类</h2>
+                <ul class="space-y-2">
+                    <li class="material-item material-item-active" data-material="all">
+                        <i class="fa fa-file-text-o w-6 text-center mr-3"></i>
+                        <span>全部资料</span>
+                    </li>
+                    <li class="material-item" data-material="charter">
+                        <i class="fa fa-file-text w-6 text-center mr-3"></i>
+                        <span>竞赛章程</span>
+                    </li>
+                    <li class="material-item" data-material="past-papers">
+                        <i class="fa fa-file-o w-6 text-center mr-3"></i>
+                        <span>历年试题</span>
+                    </li>
+                    <li class="material-item" data-material="guide">
+                        <i class="fa fa-book w-6 text-center mr-3"></i>
+                        <span>备赛指南</span>
+                    </li>
+                    <li class="material-item" data-material="ppt">
+                        <i class="fa fa-file-powerpoint-o w-6 text-center mr-3"></i>
+                        <span>PPT课件</span>
+                    </li>
+                    <li class="material-item" data-material="video">
+                        <i class="fa fa-file-video-o w-6 text-center mr-3"></i>
+                        <span>视频教程</span>
+                    </li>
+                </ul>
+
+                <div class="mt-8">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">竞赛类型</h2>
+                    <ul class="space-y-2">
+                        <li class="material-item material-item-active" data-competition="all">
+                            <i class="fa fa-th-large w-6 text-center mr-3"></i>
+                            <span>全部类型</span>
+                        </li>
+                        <li class="material-item" data-competition="academic">
+                            <i class="fa fa-book w-6 text-center mr-3"></i>
+                            <span>学科竞赛</span>
+                        </li>
+                        <li class="material-item" data-competition="sports">
+                            <i class="fa fa-futbol-o w-6 text-center mr-3"></i>
+                            <span>体育竞赛</span>
+                        </li>
+                        <li class="material-item" data-competition="innovation">
+                            <i class="fa fa-lightbulb-o w-6 text-center mr-3"></i>
+                            <span>创新创业</span>
+                        </li>
+                        <li class="material-item" data-competition="culture">
+                            <i class="fa fa-paint-brush w-6 text-center mr-3"></i>
+                            <span>文化艺术</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="mt-8">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">年份</h2>
+                    <select class="input-field w-full">
+                        <option value="all">全部年份</option>
+                        <option value="2025">2025年</option>
+                        <option value="2024">2024年</option>
+                        <option value="2023">2023年</option>
+                        <option value="2022">2022年</option>
+                        <option value="2021">2021年</option>
+                    </select>
+                </div>
+
+                <button class="btn-primary w-full mt-6">
+                    <i class="fa fa-filter mr-1"></i> 应用筛选
+                </button>
+            </div>
+        </div>
+
+        <!-- 右侧资料列表 -->
+        <div class="md:w-3/4">
+            <!-- 搜索和排序 -->
+            <div class="bg-white rounded-lg shadow-card p-4 mb-6">
+                <div class="flex flex-col md:flex-row gap-4">
+                    <div class="flex-grow">
+                        <div class="relative">
+                            <input type="text" placeholder="" class="input-field w-full pl-10">
+                            <i class="fa fa-search absolute left-3 top-3 text-gray-400"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-gray-600">排序：</span>
+                        <select class="input-field">
+                            <option value="date-desc">最新上传</option>
+                            <option value="date-asc">最早上传</option>
+                            <option value="name-asc">名称 A-Z</option>
+                            <option value="name-desc">名称 Z-A</option>
+                            <option value="download-desc">下载量</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 资料统计 -->
+            <div class="bg-white rounded-lg shadow-card p-4 mb-6">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                    <div class="p-4 bg-light rounded-lg">
+                        <div class="text-3xl font-bold text-primary mb-1">1,256</div>
+                        <div class="text-gray-600">总资料数</div>
+                    </div>
+                    <div class="p-4 bg-light rounded-lg">
+                        <div class="text-3xl font-bold text-primary mb-1">35.2k</div>
+                        <div class="text-gray-600">总下载量</div>
+                    </div>
+                    <div class="p-4 bg-light rounded-lg">
+                        <div class="text-3xl font-bold text-primary mb-1">256</div>
+                        <div class="text-gray-600">本月新增</div>
+                    </div>
+                    <div class="p-4 bg-light rounded-lg">
+                        <div class="text-3xl font-bold text-primary mb-1">98%</div>
+                        <div class="text-gray-600">好评率</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 资料列表 -->
+            <div class="space-y-4" id="materials-list">
+                <!-- 资料项 1 - 竞赛章程 -->
+                <div class="bg-white rounded-lg shadow-card p-4 card-hover flex flex-col md:flex-row items-start md:items-center justify-between" data-material="charter" data-competition="academic">
+                    <div class="flex items-center mb-4 md:mb-0">
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-lg mr-4">
+                            <i class="fa fa-file-text text-3xl text-primary"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-800 mb-1">2025年全国大学生数学建模竞赛章程</h3>
+                            <p class="text-gray-600 text-sm mb-2">包含竞赛规则、报名方式、评审标准等详细信息</p>
+                            <div class="flex items-center text-xs text-gray-500">
+                                <span class="mr-4"><i class="fa fa-calendar text-primary mr-1"></i> 2025-03-15</span>
+                                <span class="mr-4"><i class="fa fa-download text-primary mr-1"></i> 1,256次下载</span>
+                                <span><i class="fa fa-eye text-primary mr-1"></i> 3,421次浏览</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="btn-primary">
+                            <i class="fa fa-download mr-1"></i> 下载
+                        </button>
+                        <button class="btn-secondary view-details" data-id="1">
+                            <i class="fa fa-eye mr-1"></i> 预览
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 资料项 2 - 历年试题 -->
+                <div class="bg-white rounded-lg shadow-card p-4 card-hover flex flex-col md:flex-row items-start md:items-center justify-between" data-material="past-papers" data-competition="academic">
+                    <div class="flex items-center mb-4 md:mb-0">
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-lg mr-4">
+                            <i class="fa fa-file-o text-3xl text-primary"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-800 mb-1">全国大学生数学建模竞赛历年试题（2020-2024）</h3>
+                            <p class="text-gray-600 text-sm mb-2">包含近五年竞赛试题及参考解答</p>
+                            <div class="flex items-center text-xs text-gray-500">
+                                <span class="mr-4"><i class="fa fa-calendar text-primary mr-1"></i> 2025-02-20</span>
+                                <span class="mr-4"><i class="fa fa-download text-primary mr-1"></i> 2,187次下载</span>
+                                <span><i class="fa fa-eye text-primary mr-1"></i> 5,632次浏览</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="btn-primary">
+                            <i class="fa fa-download mr-1"></i> 下载
+                        </button>
+                        <button class="btn-secondary view-details" data-id="2">
+                            <i class="fa fa-eye mr-1"></i> 预览
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 资料项 3 - 备赛指南 -->
+                <div class="bg-white rounded-lg shadow-card p-4 card-hover flex flex-col md:flex-row items-start md:items-center justify-between" data-material="guide" data-competition="academic">
+                    <div class="flex items-center mb-4 md:mb-0">
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-lg mr-4">
+                            <i class="fa fa-book text-3xl text-primary"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-800 mb-1">数学建模竞赛备赛指南</h3>
+                            <p class="text-gray-600 text-sm mb-2">由获奖选手编写的备赛经验和技巧分享</p>
+                            <div class="flex items-center text-xs text-gray-500">
+                                <span class="mr-4"><i class="fa fa-calendar text-primary mr-1"></i> 2025-01-10</span>
+                                <span class="mr-4"><i class="fa fa-download text-primary mr-1"></i> 3,421次下载</span>
+                                <span><i class="fa fa-eye text-primary mr-1"></i> 8,765次浏览</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="btn-primary">
+                            <i class="fa fa-download mr-1"></i> 下载
+                        </button>
+                        <button class="btn-secondary view-details" data-id="3">
+                            <i class="fa fa-eye mr-1"></i> 预览
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 资料项 4 - PPT课件 -->
+                <div class="bg-white rounded-lg shadow-card p-4 card-hover flex flex-col md:flex-row items-start md:items-center justify-between" data-material="ppt" data-competition="innovation">
+                    <div class="flex items-center mb-4 md:mb-0">
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-lg mr-4">
+                            <i class="fa fa-file-powerpoint-o text-3xl text-primary"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-800 mb-1">全国大学生机械创新设计大赛参赛指南PPT</h3>
+                            <p class="text-gray-600 text-sm mb-2">包含竞赛介绍、作品要求、评分标准等内容</p>
+                            <div class="flex items-center text-xs text-gray-500">
+                                <span class="mr-4"><i class="fa fa-calendar text-primary mr-1"></i> 2025-03-05</span>
+                                <span class="mr-4"><i class="fa fa-download text-primary mr-1"></i> 986次下载</span>
+                                <span><i class="fa fa-eye text-primary mr-1"></i> 2,345次浏览</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="btn-primary">
+                            <i class="fa fa-download mr-1"></i> 下载
+                        </button>
+                        <button class="btn-secondary view-details" data-id="4">
+                            <i class="fa fa-eye mr-1"></i> 预览
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 资料项 5 - 视频教程 -->
+                <div class="bg-white rounded-lg shadow-card p-4 card-hover flex flex-col md:flex-row items-start md:items-center justify-between" data-material="video" data-competition="innovation">
+                    <div class="flex items-center mb-4 md:mb-0">
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-lg mr-4">
+                            <i class="fa fa-file-video-o text-3xl text-primary"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-800 mb-1">机械创新设计大赛获奖作品解析视频教程</h3>
+                            <p class="text-gray-600 text-sm mb-2">对往届获奖作品进行详细解析，提供设计思路</p>
+                            <div class="flex items-center text-xs text-gray-500">
+                                <span class="mr-4"><i class="fa fa-calendar text-primary mr-1"></i> 2025-02-15</span>
+                                <span class="mr-4"><i class="fa fa-download text-primary mr-1"></i> 1,532次下载</span>
+                                <span><i class="fa fa-eye text-primary mr-1"></i> 4,678次浏览</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="btn-primary">
+                            <i class="fa fa-download mr-1"></i> 下载
+                        </button>
+                        <button class="btn-secondary view-details" data-id="5">
+                            <i class="fa fa-eye mr-1"></i> 预览
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 资料项 6 - 竞赛章程 -->
+                <div class="bg-white rounded-lg shadow-card p-4 card-hover flex flex-col md:flex-row items-start md:items-center justify-between" data-material="charter" data-competition="sports">
+                    <div class="flex items-center mb-4 md:mb-0">
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-lg mr-4">
+                            <i class="fa fa-file-text text-3xl text-primary"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-800 mb-1">2025年全国大学生运动会竞赛章程</h3>
+                            <p class="text-gray-600 text-sm mb-2">包含比赛项目、参赛资格、竞赛规则等信息</p>
+                            <div class="flex items-center text-xs text-gray-500">
+                                <span class="mr-4"><i class="fa fa-calendar text-primary mr-1"></i> 2025-01-20</span>
+                                <span class="mr-4"><i class="fa fa-download text-primary mr-1"></i> 876次下载</span>
+                                <span><i class="fa fa-eye text-primary mr-1"></i> 2,134次浏览</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="btn-primary">
+                            <i class="fa fa-download mr-1"></i> 下载
+                        </button>
+                        <button class="btn-secondary view-details" data-id="6">
+                            <i class="fa fa-eye mr-1"></i> 预览
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 资料项 7 - 备赛指南 -->
+                <div class="bg-white rounded-lg shadow-card p-4 card-hover flex flex-col md:flex-row items-start md:items-center justify-between" data-material="guide" data-competition="sports">
+                    <div class="flex items-center mb-4 md:mb-0">
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-lg mr-4">
+                            <i class="fa fa-book text-3xl text-primary"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-800 mb-1">大学生运动会田径项目备赛指南</h3>
+                            <p class="text-gray-600 text-sm mb-2">由专业教练编写的训练计划和比赛技巧</p>
+                            <div class="flex items-center text-xs text-gray-500">
+                                <span class="mr-4"><i class="fa fa-calendar text-primary mr-1"></i> 2025-02-28</span>
+                                <span class="mr-4"><i class="fa fa-download text-primary mr-1"></i> 1,245次下载</span>
+                                <span><i class="fa fa-eye text-primary mr-1"></i> 3,567次浏览</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="btn-primary">
+                            <i class="fa fa-download mr-1"></i> 下载
+                        </button>
+                        <button class="btn-secondary view-details" data-id="7">
+                            <i class="fa fa-eye mr-1"></i> 预览
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 资料项 8 - 历年试题 -->
+                <div class="bg-white rounded-lg shadow-card p-4 card-hover flex flex-col md:flex-row items-start md:items-center justify-between" data-material="past-papers" data-competition="culture">
+                    <div class="flex items-center mb-4 md:mb-0">
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-lg mr-4">
+                            <i class="fa fa-file-o text-3xl text-primary"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-800 mb-1">全国大学生艺术展演历届节目单及评分标准</h3>
+                            <p class="text-gray-600 text-sm mb-2">包含往届展演节目列表和评审标准</p>
+                            <div class="flex items-center text-xs text-gray-500">
+                                <span class="mr-4"><i class="fa fa-calendar text-primary mr-1"></i> 2025-03-10</span>
+                                <span class="mr-4"><i class="fa fa-download text-primary mr-1"></i> 756次下载</span>
+                                <span><i class="fa fa-eye text-primary mr-1"></i> 1,987次浏览</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="btn-primary">
+                            <i class="fa fa-download mr-1"></i> 下载
+                        </button>
+                        <button class="btn-secondary view-details" data-id="8">
+                            <i class="fa fa-eye mr-1"></i> 预览
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 分页 -->
+            <div class="flex justify-center mt-8">
+                <nav class="inline-flex rounded-md shadow">
+                    <a href="#" class="py-2 px-4 bg-white border border-gray-300 rounded-l-md hover:bg-gray-50">上一页</a>
+                    <a href="#" class="py-2 px-4 bg-primary text-white border border-primary">1</a>
+                    <a href="#" class="py-2 px-4 bg-white border border-gray-300 hover:bg-gray-50">2</a>
+                    <a href="#" class="py-2 px-4 bg-white border border-gray-300 hover:bg-gray-50">3</a>
+                    <a href="#" class="py-2 px-4 bg-white border border-gray-300 rounded-r-md hover:bg-gray-50">下一页</a>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 页脚 -->
+<footer class="bg-gray-800 text-white py-8 mt-12">
+    <div class="container mx-auto px-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div>
+                <h3 class="text-lg font-bold mb-4">关于我们</h3>
+                <p class="text-gray-400">竞赛获奖查询系统致力于为广大师生提供便捷的竞赛信息查询服务，帮助用户快速获取各类竞赛的获奖情况和赛事资料。</p>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold mb-4">快速链接</h3>
+                <ul class="space-y-2">
+                    <li><a href="index.php" class="text-gray-400 hover:text-white">首页</a></li>
+                    <li><a href="competition_types.html" class="text-gray-400 hover:text-white">竞赛类型</a></li>
+                    <li><a href="competition_materials.html" class="text-gray-400 hover:text-white">竞赛资料</a></li>
+                    <li><a href="personal_page.php" class="text-gray-400 hover:text-white">个人页面</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold mb-4">联系我们</h3>
+                <ul class="space-y-2">
+                    <li class="flex items-center"><i class="fa fa-envelope text-primary mr-2"></i> <span class="text-gray-400">hf1423992798@163.com</span></li>
+                    <li class="flex items-center"><i class="fa fa-phone text-primary mr-2"></i> <span class="text-gray-400">15117744365</span></li>
+                    <li class="flex items-center"><i class="fa fa-map-marker text-primary mr-2"></i> <span class="text-gray-400">贵州职业技术学院</span></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold mb-4">关注我们</h3>
+                <div class="flex space-x-4">
+                    <a href="#" class="text-gray-400 hover:text-white text-2xl"><i class="fa fa-weixin"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white text-2xl"><i class="fa fa-weibo"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white text-2xl"><i class="fa fa-qq"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white text-2xl"><i class="fa fa-github"></i></a>
+                </div>
+                <div class="mt-4">
+                    <p class="text-gray-400">订阅我们的通讯</p>
+                    <div class="flex mt-2">
+                        <input type="email" placeholder="您的邮箱" class="px-3 py-2 rounded-l-md focus:outline-none flex-grow">
+                        <button class="bg-primary text-white px-3 py-2 rounded-r-md hover:bg-accent">订阅</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="border-t border-gray-700 mt-8 pt-6 text-center text-gray-400">
+            <p>&copy; 2025 竞赛获奖查询系统 版权所有</p>
+        </div>
+    </div>
+</footer>
+
+<!-- 资料详情模态框 -->
+<div id="material-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-lg p-8 w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-2xl font-bold text-gray-800" id="modal-title">资料详情</h3>
+            <button id="close-modal" class="text-gray-500 hover:text-gray-700">
+                <i class="fa fa-times text-xl"></i>
+            </button>
+        </div>
+        <div id="modal-content">
+            <!-- 动态内容将在这里加载 -->
+        </div>
+    </div>
+</div>
+
+<!-- 登录模态框 -->
+<div id="login-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-lg p-8 w-full max-w-md">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold text-gray-800">用户登录</h3>
+            <button id="close-login-modal" class="text-gray-500 hover:text-gray-700">
+                <i class="fa fa-times text-xl"></i>
+            </button>
+        </div>
+        <form>
+            <div class="mb-4">
+                <label class="block text-gray-700 mb-2">用户名</label>
+                <input type="text" class="input-field w-full" placeholder="请输入用户名">
+            </div>
+            <div class="mb-6">
+                <label class="block text-gray-700 mb-2">密码</label>
+                <input type="password" class="input-field w-full" placeholder="请输入密码">
+            </div>
+            <div class="flex justify-between items-center mb-6">
+                <div class="flex items-center">
+                    <input type="checkbox" id="remember" class="mr-2">
+                    <label for="remember" class="text-gray-700">记住我</label>
+                </div>
+                <a href="#" class="text-primary hover:underline">忘记密码？</a>
+            </div>
+            <button type="submit" class="btn-primary w-full">登录</button>
+            <div class="mt-4 text-center">
+                <p class="text-gray-700">还没有账号？<a href="#" class="text-primary hover:underline">立即注册</a></p>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // 移动端菜单切换
+    document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenu.classList.toggle('hidden');
+    });
+
+    // 登录模态框
+    const loginModal = document.getElementById('login-modal');
+    document.getElementById('login-btn').addEventListener('click', function() {
+        loginModal.classList.remove('hidden');
+    });
+    document.getElementById('close-login-modal').addEventListener('click', function() {
+        loginModal.classList.add('hidden');
+    });
+    loginModal.addEventListener('click', function(e) {
+        if (e.target === loginModal) {
+            loginModal.classList.add('hidden');
+        }
+    });
+
+    // 资料详情模态框
+    const materialModal = document.getElementById('material-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const modalContent = document.getElementById('modal-content');
+
+    document.querySelectorAll('.view-details').forEach(button => {
+        button.addEventListener('click', function() {
+            const id = this.getAttribute('data-id');
+            // 模拟从服务器获取数据
+            const material = getMaterialById(id);
+
+            if (material) {
+                modalTitle.textContent = material.title;
+                modalContent.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                        <div class="md:col-span-2">
+                            <div class="bg-gray-100 rounded-lg p-8 flex items-center justify-center mb-4">
+                                <i class="fa ${material.icon} text-6xl text-primary"></i>
+                            </div>
+                            <h4 class="text-lg font-bold text-gray-800 mb-2">资料介绍</h4>
+                            <p class="text-gray-600 mb-4">${material.description}</p>
+                            <h4 class="text-lg font-bold text-gray-800 mb-2">资料内容</h4>
+                            <p class="text-gray-600 mb-4">${material.content}</p>
+                            <h4 class="text-lg font-bold text-gray-800 mb-2">适用范围</h4>
+                            <p class="text-gray-600 mb-4">${material.scope}</p>
+                            ${material.preview ? `
+                                <h4 class="text-lg font-bold text-gray-800 mb-2">在线预览</h4>
+                                <div class="bg-gray-100 rounded-lg p-4 mb-4">
+                                    <div class="text-center text-gray-500">
+                                        <i class="fa ${material.icon} text-4xl mb-2"></i>
+                                        <p>此处为资料预览区域</p>
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                        <div>
+                            <div class="bg-light rounded-lg p-4 mb-4">
+                                <h4 class="text-lg font-bold text-gray-800 mb-2">基本信息</h4>
+                                <ul class="space-y-2 text-gray-600">
+                                    <li class="flex justify-between">
+                                        <span><i class="fa fa-file-text-o text-primary mr-1"></i> 资料类型：</span>
+                                        <span class="font-medium">${material.type}</span>
+                                    </li>
+                                    <li class="flex justify-between">
+                                        <span><i class="fa fa-calendar text-primary mr-1"></i> 上传时间：</span>
+                                        <span class="font-medium">${material.uploadDate}</span>
+                                    </li>
+                                    <li class="flex justify-between">
+                                        <span><i class="fa fa-download text-primary mr-1"></i> 下载次数：</span>
+                                        <span class="font-medium">${material.downloadCount}</span>
+                                    </li>
+                                    <li class="flex justify-between">
+                                        <span><i class="fa fa-eye text-primary mr-1"></i> 浏览次数：</span>
+                                        <span class="font-medium">${material.viewCount}</span>
+                                    </li>
+                                    <li class="flex justify-between">
+                                        <span><i class="fa fa-file-o text-primary mr-1"></i> 文件大小：</span>
+                                        <span class="font-medium">${material.fileSize}</span>
+                                    </li>
+                                    <li class="flex justify-between">
+                                        <span><i class="fa fa-file-o text-primary mr-1"></i> 文件格式：</span>
+                                        <span class="font-medium">${material.fileFormat}</span>
+                                    </li>
+                                    <li class="flex justify-between">
+                                        <span><i class="fa fa-user text-primary mr-1"></i> 上传者：</span>
+                                        <span class="font-medium">${material.uploader}</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="bg-light rounded-lg p-4 mb-4">
+                                <h4 class="text-lg font-bold text-gray-800 mb-2">相关竞赛</h4>
+                                <ul class="space-y-2 text-gray-600">
+                                    ${material.relatedCompetitions.map(competition => `
+                                        <li class="flex items-center">
+                                            <i class="fa fa-trophy text-primary mr-2"></i>
+                                            <span>${competition}</span>
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="btn-primary flex-1">
+                                    <i class="fa fa-download mr-1"></i> 下载资料
+                                </button>
+                                <button class="btn-secondary flex-1">
+                                    <i class="fa fa-share-alt mr-1"></i> 分享
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="border-t border-gray-200 pt-6">
+                        <h4 class="text-lg font-bold text-gray-800 mb-4">用户评论</h4>
+                        <div class="space-y-4">
+                            ${material.comments.map(comment => `
+                                <div class="bg-light rounded-lg p-4">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <div class="flex items-center">
+                                            <div class="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center mr-2">
+                                                ${comment.user.charAt(0)}
+                                            </div>
+                                            <span class="font-medium">${comment.user}</span>
+                                        </div>
+                                        <span class="text-sm text-gray-500">${comment.date}</span>
+                                    </div>
+                                    <p class="text-gray-600">${comment.content}</p>
+                                </div>
+                            `).join('')}
+
+                            <div class="mt-6">
+                                <h5 class="font-bold text-gray-800 mb-2">发表评论</h5>
+                                <textarea class="input-field w-full h-24 mb-2" placeholder="请输入您的评论..."></textarea>
+                                <button class="btn-primary">提交评论</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                materialModal.classList.remove('hidden');
+            }
+        });
+    });
+
+    document.getElementById('close-modal').addEventListener('click', function() {
+        materialModal.classList.add('hidden');
+    });
+
+    materialModal.addEventListener('click', function(e) {
+        if (e.target === materialModal) {
+            materialModal.classList.add('hidden');
+        }
+    });
+
+    // 资料类型筛选
+    document.querySelectorAll('.material-item[data-material]').forEach(item => {
+        item.addEventListener('click', function() {
+            // 移除所有活动状态
+            document.querySelectorAll('.material-item[data-material]').forEach(i => {
+                i.classList.remove('material-item-active');
+            });
+            // 添加活动状态
+            this.classList.add('material-item-active');
+
+            const materialType = this.getAttribute('data-material');
+            const materialItems = document.querySelectorAll('#materials-list > div');
+
+            if (materialType === 'all') {
+                materialItems.forEach(item => {
+                    item.style.display = 'flex';
+                });
+            } else {
+                materialItems.forEach(item => {
+                    if (item.getAttribute('data-material') === materialType) {
+                        item.style.display = 'flex';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            }
+        });
+    });
+
+    // 竞赛类型筛选
+    document.querySelectorAll('.material-item[data-competition]').forEach(item => {
+        item.addEventListener('click', function() {
+            // 移除所有活动状态
+            document.querySelectorAll('.material-item[data-competition]').forEach(i => {
+                i.classList.remove('material-item-active');
+            });
+            // 添加活动状态
+            this.classList.add('material-item-active');
+
+            const competitionType = this.getAttribute('data-competition');
+            const materialItems = document.querySelectorAll('#materials-list > div');
+
+            if (competitionType === 'all') {
+                materialItems.forEach(item => {
+                    item.style.display = 'flex';
+                });
+            } else {
+                materialItems.forEach(item => {
+                    if (item.getAttribute('data-competition') === competitionType) {
+                        item.style.display = 'flex';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            }
+        });
+    });
+
+    // 模拟资料数据（已补全全部8个资料）
+    function getMaterialById(id) {
+        const materials = {
+            '1': {
+                id: 1,
+                title: '2025年全国大学生数学建模竞赛章程',
+                icon: 'fa-file-text',
+                type: '竞赛章程',
+                description: '包含竞赛规则、报名方式、评审标准等详细信息',
+                content: '全国大学生数学建模竞赛是由教育部高等教育司和中国工业与应用数学学会共同主办的面向全国大学生的群众性科技活动，目的在于激励学生学习数学的积极性，提高学生建立数学模型和运用计算机技术解决实际问题的综合能力，鼓励广大学生踊跃参加课外科技活动，开拓知识面，培养创造精神及合作意识，推动大学数学教学体系、教学内容和方法的改革。',
+                scope: '适用于所有参加2025年全国大学生数学建模竞赛的学生、指导教师和相关工作人员。',
+                preview: true,
+                uploadDate: '2025-03-15',
+                downloadCount: '1,256次',
+                viewCount: '3,421次',
+                fileSize: '2.5MB',
+                fileFormat: 'PDF',
+                uploader: '竞赛组委会',
+                relatedCompetitions: ['全国大学生数学建模竞赛'],
+                comments: [
+                    { user: '商心慈', date: '2025-03-16', content: '很详细的章程，对参赛很有帮助！' },
+                    { user: '方源', date: '2025-03-18', content: '感谢分享，已经下载学习了。' }
+                ]
+            },
+            '2': {
+                id: 2,
+                title: '全国大学生数学建模竞赛历年试题（2020-2024）',
+                icon: 'fa-file-o',
+                type: '历年试题',
+                description: '包含近五年竞赛试题及参考解答',
+                content: '本资料整理了2020至2024年全国大学生数学建模竞赛的全部真题，每道题目均配有详细的解题思路、参考模型以及优秀论文节选，适合参赛选手进行系统训练和模拟演练，快速掌握竞赛题型和解题方法。',
+                scope: '适用于数学建模竞赛备赛学生、指导教师以及数学建模爱好者。',
+                preview: true,
+                uploadDate: '2025-02-20',
+                downloadCount: '2,187次',
+                viewCount: '5,632次',
+                fileSize: '15.8MB',
+                fileFormat: 'PDF',
+                uploader: '数学建模教研团队',
+                relatedCompetitions: ['全国大学生数学建模竞赛'],
+                comments: [
+                    { user: '佐助', date: '2025-02-22', content: '真题非常全，解析也很详细，备赛必备！' },
+                    { user: '心之恋', date: '2025-02-25', content: '已经推荐给学生使用，资料质量很高。' }
+                ]
+            },
+            '3': {
+                id: 3,
+                title: '数学建模竞赛备赛指南',
+                icon: 'fa-book',
+                type: '备赛指南',
+                description: '由获奖选手编写的备赛经验和技巧分享',
+                content: '本指南由历届国家级一等奖获奖团队联合编写，涵盖备赛规划、团队分工、模型选择、编程技巧、论文写作等全流程经验分享，包含大量实战案例和避坑指南，帮助参赛选手高效备赛、冲刺奖项。',
+                scope: '适用于所有准备参加数学建模竞赛的在校大学生，尤其适合零基础入门选手。',
+                preview: true,
+                uploadDate: '2025-01-10',
+                downloadCount: '3,421次',
+                viewCount: '8,765次',
+                fileSize: '8.3MB',
+                fileFormat: 'PDF',
+                uploader: '数模获奖选手联盟',
+                relatedCompetitions: ['全国大学生数学建模竞赛'],
+                comments: [
+                    { user: '姜小白', date: '2025-01-12', content: '看完茅塞顿开，对备赛帮助太大了！' },
+                    { user: '王中旺', date: '2025-01-15', content: '干货满满，比自己摸索效率高太多。' }
+                ]
+            },
+            '4': {
+                id: 4,
+                title: '全国大学生机械创新设计大赛参赛指南PPT',
+                icon: 'fa-file-powerpoint-o',
+                type: 'PPT课件',
+                description: '包含竞赛介绍、作品要求、评分标准等内容',
+                content: '本PPT课件全面介绍全国大学生机械创新设计大赛，包含赛事背景、参赛流程、作品设计要求、评分细则、获奖作品展示等内容，课件结构清晰、图文并茂，适合高校宣讲、团队培训和自主学习使用。',
+                scope: '适用于准备参加机械创新设计大赛的学生、指导教师及相关专业教学使用。',
+                preview: true,
+                uploadDate: '2025-03-05',
+                downloadCount: '986次',
+                viewCount: '2,345次',
+                fileSize: '12.6MB',
+                fileFormat: 'PPTX',
+                uploader: '机械工程学院',
+                relatedCompetitions: ['全国大学生机械创新设计大赛'],
+                comments: [
+                    { user: '杨南贵', date: '2025-03-06', content: 'PPT制作精美，内容全面，直接可用！' },
+                    { user: '岳老师', date: '2025-03-08', content: '非常适合给学生做赛前培训。' }
+                ]
+            },
+            '5': {
+                id: 5,
+                title: '机械创新设计大赛获奖作品解析视频教程',
+                icon: 'fa-file-video-o',
+                type: '视频教程',
+                description: '对往届获奖作品进行详细解析，提供设计思路',
+                content: '本视频教程由资深评委和获奖指导教师联合录制，逐帧解析近三届机械创新设计大赛国家级获奖作品，拆解设计亮点、结构原理、创新点和制作工艺，同时提供完整的备赛规划和作品研发流程指导。',
+                scope: '适用于机械类专业学生、参赛团队、指导教师以及创新设计爱好者。',
+                preview: true,
+                uploadDate: '2025-02-15',
+                downloadCount: '1,532次',
+                viewCount: '4,678次',
+                fileSize: '235MB',
+                fileFormat: 'MP4',
+                uploader: '创新教育研究中心',
+                relatedCompetitions: ['全国大学生机械创新设计大赛'],
+                comments: [
+                    { user: '布鲁克', date: '2025-02-16', content: '讲解非常专业，看完收获巨大！' },
+                    { user: '路飞', date: '2025-02-18', content: '对我们的作品设计启发很大。' }
+                ]
+            },
+            '6': {
+                id: 6,
+                title: '2025年全国大学生运动会竞赛章程',
+                icon: 'fa-file-text',
+                type: '竞赛章程',
+                description: '包含比赛项目、参赛资格、竞赛规则等信息',
+                content: '本章程详细规定2025年全国大学生运动会的组织架构、参赛资格、比赛项目设置、竞赛规则、计分办法、奖励标准、纪律要求等全部内容，是各高校代表队参赛和赛事执行的官方依据。',
+                scope: '适用于参加2025年全国大学生运动会的所有运动员、教练员、裁判员及工作人员。',
+                preview: true,
+                uploadDate: '2025-01-20',
+                downloadCount: '876次',
+                viewCount: '2,134次',
+                fileSize: '3.2MB',
+                fileFormat: 'PDF',
+                uploader: '大运会组委会',
+                relatedCompetitions: ['全国大学生运动会'],
+                comments: [
+                    { user: '张小白', date: '2025-01-21', content: '官方权威章程，内容清晰完整。' },
+                    { user: '刘翔', date: '2025-01-23', content: '详细了解了参赛规则和要求。' }
+                ]
+            },
+            '7': {
+                id: 7,
+                title: '大学生运动会田径项目备赛指南',
+                icon: 'fa-book',
+                type: '备赛指南',
+                description: '由专业教练编写的训练计划和比赛技巧',
+                content: '本指南由国家级田径教练编写，针对大学生运动会田径项目，提供科学系统的训练计划、体能提升方案、技术动作纠正、赛前心理调节、比赛战术安排等专业指导，全面提升参赛选手竞技水平。',
+                scope: '适用于高校田径运动员、体育特长生、田径教练及体育专业师生。',
+                preview: true,
+                uploadDate: '2025-02-28',
+                downloadCount: '1,245次',
+                viewCount: '3,567次',
+                fileSize: '5.7MB',
+                fileFormat: 'PDF',
+                uploader: '高校体育教学指导委员会',
+                relatedCompetitions: ['全国大学生运动会'],
+                comments: [
+                    { user: '苏炳添', date: '2025-03-01', content: '训练计划非常科学，效果显著！' },
+                    { user: '体育王老师', date: '2025-03-03', content: '专业实用，强烈推荐给田径队学生。' }
+                ]
+            },
+            '8': {
+                id: 8,
+                title: '全国大学生艺术展演历届节目单及评分标准',
+                icon: 'fa-file-o',
+                type: '历年试题',
+                description: '包含往届展演节目列表和评审标准',
+                content: '本资料整理了近三届全国大学生艺术展演的完整节目单、获奖作品名单、官方评分标准、评审细则和专家点评，涵盖声乐、器乐、舞蹈、戏剧等全部艺术类别，为参赛节目创作和排练提供权威参考。',
+                scope: '适用于参加全国大学生艺术展演的师生、艺术指导教师及文艺爱好者。',
+                preview: true,
+                uploadDate: '2025-03-10',
+                downloadCount: '756次',
+                viewCount: '1,987次',
+                fileSize: '4.1MB',
+                fileFormat: 'PDF',
+                uploader: '高校艺术教育指导中心',
+                relatedCompetitions: ['全国大学生艺术展演'],
+                comments: [
+                    { user: '张学友', date: '2025-03-11', content: '对节目编排和备赛很有参考价值。' },
+                    { user: '海豚', date: '2025-03-12', content: '官方资料，权威可靠，非常实用。' }
+                ]
+            }
+        };
+
+        return materials[id] || null;
+    }
+</script>
+</body>
+</html>

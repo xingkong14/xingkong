@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>竞赛详情 - 竞赛获奖查询系统</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4CAF50',
+                        secondary: '#8BC34A',
+                        accent: '#2E7D32',
+                        light: '#E8F5E9',
+                        dark: '#1B5E20'
+                    },
+                    fontFamily: {
+                        sans: ['Inter','system-ui','sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .transition-all-300 {
+                transition: all 300ms ease-in-out;
+            }
+            .btn-primary {
+                @apply bg-primary text-white px-4 py-2 rounded-md hover:bg-accent transition-all-300;
+            }
+            .btn-secondary {
+                @apply bg-white text-primary border border-primary px-4 py-2 rounded-md hover:bg-light transition-all-300;
+            }
+            .input-field {
+                @apply border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent;
+            }
+            .nav-link {
+                @apply text-gray-700 hover:text-primary transition-all-300;
+            }
+            .nav-link-active {
+                @apply text-primary font-medium;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+<!-- 导航栏（和首页完全一样，不变） -->
+<nav class="bg-white shadow-md sticky top-0 z-50">
+    <div class="container mx-auto px-4 py-3">
+        <div class="flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-trophy text-primary text-2xl"></i>
+                <span class="text-xl font-bold text-accent">竞赛获奖查询系统</span>
+            </div>
+            <div class="hidden md:flex space-x-8">
+                <a href="index.html" class="nav-link">首页</a>
+                <a href="competition_types.html" class="nav-link">竞赛类型</a>
+                <a href="competition_materials.html" class="nav-link">竞赛资料</a>
+                <a href="personal_page.html" class="nav-link">个人页面</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="search-btn" class="btn-secondary hidden md:block">
+                    <i class="fa fa-search mr-1"></i> 搜索
+                </button>
+                <button id="login-btn" class="btn-primary">
+                    <i class="fa fa-user mr-1"></i> 登录
+                </button>
+                <button id="mobile-menu-btn" class="md:hidden text-gray-700">
+                    <i class="fa fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="md:hidden hidden mt-4 pb-2">
+            <a href="index.html" class="block py-2 nav-link">首页</a>
+            <a href="competition_types.html" class="block py-2 nav-link">竞赛类型</a>
+            <a href="competition_materials.html" class="block py-2 nav-link">竞赛资料</a>
+            <a href="personal_page.html" class="block py-2 nav-link">个人页面</a>
+            <button class="btn-secondary mt-2 w-full">
+                <i class="fa fa-search mr-1"></i> 搜索
+            </button>
+        </div>
+    </div>
+</nav>
+
+<!-- 央视新闻风格详情内容区 -->
+<div class="container mx-auto px-4 py-10 max-w-4xl">
+    <!-- 标题 -->
+    <h1 class="text-3xl md:text-4xl font-bold text-gray-800 text-center mb-4">全国大学生数学建模竞赛</h1>
+
+    <!-- 信息栏 -->
+    <div class="text-gray-500 text-sm text-center mb-8 flex justify-center gap-4">
+        <span><i class="fa fa-calendar-check-o mr-1"></i> 2025-04-20</span>
+        <span><i class="fa fa-map-marker mr-1"></i> 全国</span>
+        <span><i class="fa fa-pencil mr-1"></i> 竞赛组委会</span>
+    </div>
+
+    <!-- 内容图 -->
+    <div class="mb-8">
+        <img src="https://p3-doubao-search-sign.byteimg.com/labis/cf0dcef3279b98e1a5afa4981aafab05~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1795504573&x-signature=5W%2F7G%2FxTgGeyNtZNAE1k7ocKDIM%3D"
+             alt="竞赛封面"
+             class="w-full h-auto rounded-lg shadow-md">
+    </div>
+
+    <!-- 正文（央视新闻简洁排版） -->
+    <div class="text-lg text-gray-700 leading-8 space-y-6">
+        <p>全国大学生数学建模竞赛是由教育部高等教育司和中国工业与应用数学学会共同主办的全国性大学生科技竞赛活动。</p>
+
+        <p>竞赛旨在激励学生学习数学的积极性，提高建立数学模型、运用计算机技术解决实际问题的综合能力，鼓励广大学生踊跃参与课外科技活动，培养创新精神与团队协作意识。</p>
+
+        <h2 class="text-xl font-bold text-gray-800 mt-6">一、竞赛内容</h2>
+        <p>竞赛题目通常来源于工程技术、管理科学、经济金融、生态环境等领域的实际问题，不要求参赛者预先掌握深入的专业知识，题目具有较大的灵活性供参赛者发挥。</p>
+
+        <h2 class="text-xl font-bold text-gray-800 mt-6">二、参赛对象</h2>
+        <p>全日制普通高等学校在校生均可报名参赛，以三人为一队，可配一名指导教师。</p>
+
+        <h2 class="text-xl font-bold text-gray-800 mt-6">三、时间安排</h2>
+        <p>报名截止日期：2025年9月15日<br>
+            竞赛时间：2025年9月18日—9月21日<br>
+            结果公布：2025年10月中旬</p>
+
+        <h2 class="text-xl font-bold text-gray-800 mt-6">四、奖项设置</h2>
+        <p>竞赛设国家级一等奖、二等奖、省级一、二、三等奖，获奖比例分别为5%、15%左右。</p>
+    </div>
+
+    <!-- 返回按钮 -->
+    <div class="mt-12 text-center">
+        <a href="index.html" class="btn-primary inline-block">
+            <i class="fa fa-arrow-left mr-1"></i> 返回首页
+        </a>
+    </div>
+</div>
+
+<!-- 页脚（不变） -->
+<footer class="bg-gray-800 text-white py-8 mt-12">
+    <div class="container mx-auto px-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div>
+                <h3 class="text-lg font-bold mb-4">关于我们</h3>
+                <p class="text-gray-400">竞赛获奖查询系统致力于为广大师生提供便捷的竞赛信息查询服务，帮助用户快速获取各类竞赛的获奖情况和赛事资料。</p>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold mb-4">快速链接</h3>
+                <ul class="space-y-2">
+                    <li><a href="index.html" class="text-gray-400 hover:text-white">首页</a></li>
+                    <li><a href="competition_types.html" class="text-gray-400 hover:text-white">竞赛类型</a></li>
+                    <li><a href="competition_materials.html" class="text-gray-400 hover:text-white">竞赛资料</a></li>
+                    <li><a href="personal_page.html" class="text-gray-400 hover:text-white">个人页面</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold mb-4">联系我们</h3>
+                <ul class="space-y-2">
+                    <li class="flex items-center"><i class="fa fa-envelope text-primary mr-2"></i> <span class="text-gray-400">hf1423992798@163.com</span></li>
+                    <li class="flex items-center"><i class="fa fa-phone text-primary mr-2"></i> <span class="text-gray-400">15117744365</span></li>
+                    <li class="flex items-center"><i class="fa fa-map-marker text-primary mr-2"></i> <span class="text-gray-400">贵州职业技术学院</span></li>
+                </ul>
+            </div>
+        </div>
+        <div class="border-t border-gray-700 mt-8 pt-6 text-center text-gray-400">
+            <p>&copy; 2025 竞赛获奖查询系统 版权所有</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // 移动端菜单
+    document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+      const mobileMenu = document.getElementById('mobile-menu');
+      mobileMenu.classList.toggle('hidden');
+    });
+</script>
+
+</body>
+</html>
